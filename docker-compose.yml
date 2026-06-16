@@ -1,0 +1,40 @@
+services:
+  # ── Base de datos PostgreSQL ──────────────────────────────
+  db:
+    image: postgres:16
+    container_name: freelancehub-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: freelancehub
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d freelancehub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── API NestJS ────────────────────────────────────────────
+  api:
+    build: .
+    container_name: freelancehub-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: freelancehub
+      JWT_SECRET: freelancehubsecret
+    ports:
+      - "3000:3000"
+    # Carga el seed (idempotente) y luego levanta la API
+    command: sh -c "npm run seed && npm run start:prod"
+
+volumes:
+  pgdata:

@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "FreelanceHub API - Parcial",
+    "description": "Pruebas del parcial FreelanceHub. Ejecutar en orden de arriba hacia abajo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Catalogo publico (SIN token) - 200",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/public/services", "host": ["{{baseUrl}}"], "path": ["public", "services"] }
+      }
+    },
+    {
+      "name": "2. Publicar SIN token (debe fallar) - 401",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Servicio sin permiso\",\n  \"category\": \"Desarrollo\",\n  \"description\": \"Esto no deberia guardarse\",\n  \"price\": 100\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/services", "host": ["{{baseUrl}}"], "path": ["services"] }
+      }
+    },
+    {
+      "name": "3. Login (guarda el token) - 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.code === 200);",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('token', json.access_token);",
+              "console.log('Token guardado:', json.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ana@freelancehub.com\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      }
+    },
+    {
+      "name": "4. Publicar CON token - 201",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Mockup en Figma\",\n  \"category\": \"Diseno\",\n  \"description\": \"Prototipo navegable de 5 pantallas\",\n  \"price\": 180\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/services", "host": ["{{baseUrl}}"], "path": ["services"] }
+      }
+    },
+    {
+      "name": "5. Verificar catalogo (aparece el nuevo) - 200",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/public/services", "host": ["{{baseUrl}}"], "path": ["public", "services"] }
+      }
+    },
+    {
+      "name": "6. DTO invalido (falta price) - 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Servicio incompleto\",\n  \"category\": \"Desarrollo\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/services", "host": ["{{baseUrl}}"], "path": ["services"] }
+      }
+    },
+    {
+      "name": "7. Login con password incorrecto - 401",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ana@freelancehub.com\",\n  \"password\": \"clave-mala\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      }
+    }
+  ]
+}
